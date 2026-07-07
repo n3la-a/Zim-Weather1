@@ -283,6 +283,13 @@
 
       
         async function processWeather() {
+          const query = locationInput.value.trim();
+            if (!query) return;
+
+            // Hide old data/errors and show loading overlay state
+            errorBox.style.display = 'none';
+            weatherBox.style.display = 'none';
+            loadingBox.style.display = 'flex';
 
             // Geocoding request string
             const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`;
