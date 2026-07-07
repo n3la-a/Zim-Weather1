@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zimbabwe Regional Weather</title>
+    <style>
+        /* --- CSS STYLING --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            /* Warm Zimbabwean sunset gradient gradient background */
+            background: linear-gradient(135deg, #be884e 0%, #937309 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .weather-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        /* Dynamic Image Banner Container */
+        .image-banner {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            transition: background-image 0.6s ease-in-out;
+            /* Default fallback image: Beautiful Savanna Landscape */
+            background-image: url('https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=600&q=80');
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(20, 25, 35, 0.95));
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fdbb2d;
+            font-weight: bold;
+        }
+
+        /* Interactive & Display Elements Layout */
+        .content-body {
+            padding: 25px;
+            position: relative;
+            min-height: 260px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #fdbb2d;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            background: #fdbb2d;
+            color: #141e30;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button:hover {
+            background: #ffe066;
+            transform: translateY(-1px);
+        }
+
+        /* CSS Loading Spinner Feature */
+        .loading-overlay {
+            position: absolute;
+            top: 90px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 90px);
+            background: rgba(20, 25, 35, 0.8);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+        }
+
+        .spinner {
+            width: 45px;
+            height: 45px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #fdbb2d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 0.9rem;
+            color: #fdbb2d;
+            letter-spacing: 1px;
+        }
+
+        /* Data Render Containers */
+        .weather-display {
+            text-align: center;
+            display: none;
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .city-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .temp-main {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin: 10px 0 5px 0;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .condition-text {
+            font-size: 1.05rem;
+            opacity: 0.85;
+            margin-bottom: 25px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding-top: 20px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .error {
+            color: #ff6b6b;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="weather-card">
+        <!-- Visual Dynamic Top Banner -->
+        <div class="image-banner" id="banner-img">
+            <div class="image-overlay">
+                <span class="subtitle">Zimbabwe Weather System</span>
+            </div>
+        </div>
+
+        <!-- Main Card UI Frame -->
+        <div class="content-body">
+            <div class="search-row">
+                <input type="text" id="location-input" placeholder="e.g., Harare, Bulawayo, Mutare" value="Harare">
+                <button id="fetch-btn">Search</button>
+            </div>
+
+            <!-- Visual Loading Component Layer -->
+            <div class="loading-overlay" id="loading-box">
+                <div class="spinner"></div>
+                <div class="loading-text">Fetching regional data...</div>
+            </div>
+
+            <!-- Error Notification Segment -->
+            <div class="error" id="error-box">Location not found. Please double-check spelling.</div>
+
+            <!-- Output Metric UI Segment -->
+            <div class="weather-display" id="weather-box">
+                <div class="city-title" id="display-city">Harare, Zimbabwe</div>
+                <div class="temp-main" id="display-temp">--°C</div>
+                <div class="condition-text" id="display-desc">Clear Sky</div>
+                
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">Humidity</span>
+                        <span class="metric-value" id="display-humidity">--%</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Wind Speed</span>
+                        <span class="metric-value" id="display-wind">-- km/h</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- JAVASCRIPT ASYNC CORE ENGINE --- -->
+    <script>
+        const fetchBtn = document.getElementById('fetch-btn');
+        const locationInput = document.getElementById('location-input');
+        const weatherBox = document.getElementById('weather-box');
+        const errorBox = document.getElementById('error-box');
+        const loadingBox = document.getElementById('loading-box');
+        const bannerImg = document.getElementById('banner-img');
+
+        // Meteorological descriptive weather code mapping
+        const wmoCodes = {
+            0: "Clear skies", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+            45: "Foggy conditions", 48: "Depositing rime fog",
+            51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+            61: "Slight rain showers", 63: "Moderate rain", 65: "Heavy downpour",
+            71: "Light snow", 73: "Moderate snow", 75: "Heavy snow",
+            80: "Passing rain showers", 81: "Localized showers", 82: "Violent cloudburst",
+            95: "Thunderstorms"
+        };
+
+      
+        async function processWeather() {
+
+            // Geocoding request string
+            const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`;
+
+            try {
+                const geoRes = await fetch(geoUrl);
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    throw new Error("Location not resolved");
+                }
+
+                const { latitude, longitude, name, country } = geoData.results[0];
+                
+                // Weather processing query
+                const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`;
+                
+                const weatherRes = await fetch(weatherUrl);
+                const weatherData = await weatherRes.json();
+                const current = weatherData.current;
+
+                
+                // Update text elements safely
+                document.getElementById('display-city').innerText = `${name}, ${country}`;
+                document.getElementById('display-temp').innerText = `${Math.round(current.temperature_2m)}°C`;
+                document.getElementById('display-desc').innerText = wmoCodes[current.weather_code] || "Isolated systems";
+                document.getElementById('display-humidity').innerText = `${current.relative_humidity_2m}%`;
+                document.getElementById('display-wind').innerText = `${current.wind_speed_10m} km/h`;
+
+                
+                // Open data presentation layout view and hide loading indicators
+                loadingBox.style.display = 'none';
+                weatherBox.style.display = 'block';
+
+            } catch (err) {
+                console.error(err);
+                // Artificial delay for error consistency
+                await new Promise(resolve => setTimeout(resolve, 400));
+                loadingBox.style.display = 'none';
+                errorBox.style.display = 'block';
+            }
+        }
+
+        fetchBtn.addEventListener('click', processWeather);
+        locationInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processWeather();
+        });
+
+        // Initialize default city execution on script initialization
+        processWeather();
+    </script>
+</body>
+</html>
